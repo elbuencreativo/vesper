@@ -277,7 +277,7 @@ class HomeActivity : ComponentActivity() {
                         )
                     }
                     Greeting(greetingVisible, greetingNameFor(vm.display, profileName()), greetingLine)
-                    IdleScreen(idleState, art)
+                    IdleScreen(idleState, art, vm.display.showSpotify)
                 }
             }
         }

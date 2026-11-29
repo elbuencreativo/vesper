@@ -34,4 +34,12 @@ class WallhavenTest {
         assertEquals("WALLHAVEN · abc", ArtWork("", "Paisaje", "Wallhaven", "", "/f", "WALLHAVEN · abc").caption)
         assertEquals("MONET · 1890 · NATIONAL GALLERY OF ART", ArtWork("a", "t", "Monet", "1890").caption)
     }
+
+    @Test fun sceneryHasNoPeopleTags() {
+        assertEquals(true, com.minimal.tvlauncher.data.isScenery(listOf("anime", "night", "cityscape", "neon")))
+        assertEquals(false, com.minimal.tvlauncher.data.isScenery(listOf("anime", "anime boys", "city")))
+        assertEquals(false, com.minimal.tvlauncher.data.isScenery(listOf("landscape", "schoolboys")))
+        assertEquals(false, com.minimal.tvlauncher.data.isScenery(listOf("children")))
+        assertEquals(true, com.minimal.tvlauncher.data.isScenery(listOf("mountains", "manga style"))) // "manga" no es "man"
+    }
 }

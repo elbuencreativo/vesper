@@ -47,7 +47,7 @@ private data class Shown(val work: ArtWork, val bitmap: ImageBitmap)
  * hora pequeña y ficha. En Dark queda en negro. Sin obras, queda negro con la hora.
  */
 @Composable
-fun IdleScreen(state: IdleState, art: ArtRepository, modifier: Modifier = Modifier) {
+fun IdleScreen(state: IdleState, art: ArtRepository, showSpotify: Boolean = false, modifier: Modifier = Modifier) {
     AnimatedVisibility(
         visible = state != IdleState.Active,
         enter = fadeIn(tween(FADE_MS)),
@@ -60,14 +60,14 @@ fun IdleScreen(state: IdleState, art: ArtRepository, modifier: Modifier = Modifi
                 enter = fadeIn(tween(FADE_MS)),
                 exit = fadeOut(tween(FADE_MS)),
             ) {
-                ArtSlideshow(art)
+                ArtSlideshow(art, showSpotify)
             }
         }
     }
 }
 
 @Composable
-private fun ArtSlideshow(art: ArtRepository) {
+private fun ArtSlideshow(art: ArtRepository, showSpotify: Boolean) {
     var shown by remember { mutableStateOf<Shown?>(null) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -81,10 +81,8 @@ private fun ArtSlideshow(art: ArtRepository) {
         Crossfade(shown, Modifier.fillMaxSize(), tween(FADE_MS), label = "art") { s ->
             if (s != null) ArtFrame(s)
         }
-        Clock(
-            Modifier.align(Alignment.TopEnd).padding(top = 40.dp, end = 48.dp),
-            color = SoftWhite,
-        )
+        // Igual que en el modo "ver obra": sin hora, y lo que suena en Spotify arriba a la derecha.
+        if (showSpotify) SpotifyCard(Modifier.align(Alignment.TopEnd).padding(end = 48.dp, top = 21.dp), interactive = false)
     }
 }
 
