@@ -22,18 +22,10 @@ fun homeKeyDecision(keyCode: Int, action: Int): HomeKeyDecision = when {
     else -> HomeKeyDecision(consume = false, openLauncher = false)
 }
 
-/** Pulsación larga de HOME: mantenida al menos este tiempo (el sistema abre su panel hacia los 470 ms). */
+/** Pulsación larga de HOME: mantenida al menos este tiempo (el sistema abre su panel de ajustes hacia los 470 ms). */
 const val HOME_LONG_PRESS_MS = 450L
 
 fun isHomeLongPress(downAt: Long, now: Long): Boolean = downAt > 0 && now - downAt >= HOME_LONG_PRESS_MS
-
-/**
- * Al mantener HOME, el sistema abre el panel de Google (".dashboard."). Si ocurre mientras HOME está (o acaba de estar)
- * pulsada, en su lugar se abre "Todas las apps" de Vesper. [downAt] = momento en que se pulsó HOME (0 = no se pulsó).
- */
-fun shouldOpenAllApps(packageName: String?, className: String?, downAt: Long, now: Long): Boolean =
-    downAt > 0 && now - downAt in 0..3_000 &&
-        packageName == STOCK_HOME_PACKAGE && className?.contains(".dashboard.") == true
 
 /**
  * ¿Está activo el servicio? [enabledServices] es el valor de Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
@@ -66,7 +58,7 @@ class HomeKeyService : AccessibilityService() {
         val decision = homeKeyDecision(event.keyCode, event.action)
         val now = SystemClock.elapsedRealtime()
         if (event.keyCode == KeyEvent.KEYCODE_HOME && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) homeDownAt = now
-        // Tras una pulsación larga no se vuelve al inicio: ya se abrió (o se abrirá) "Todas las apps".
+        // Tras una pulsación larga no se vuelve al inicio: se deja el panel de ajustes que abre el sistema.
         if (decision.openLauncher && !isHomeLongPress(homeDownAt, now)) openLauncher()
         if (decision.consume) return true
         return remoteKey(event)
@@ -98,12 +90,6 @@ class HomeKeyService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
-        val now = SystemClock.elapsedRealtime()
-        if (shouldOpenAllApps(event.packageName?.toString(), event.className?.toString(), homeDownAt, now)) {
-            homeDownAt = 0
-            openLauncher(openAllApps = true)
-            return
-        }
         if (shouldRedirectToLauncher(event.packageName?.toString(), event.className?.toString(), SystemClock.elapsedRealtime(), suppressUntil)) {
             openLauncher()
         }
@@ -116,9 +102,8 @@ class HomeKeyService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
-    private fun openLauncher(openAllApps: Boolean = false) {
+    private fun openLauncher() {
         val intent = Intent(this, HomeActivity::class.java)
-        if (openAllApps) intent.putExtra(HomeActivity.EXTRA_OPEN_ALL_APPS, true)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
         startActivity(intent)
     }

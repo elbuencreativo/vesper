@@ -295,7 +295,7 @@ class HomeActivity : ComponentActivity() {
         cardMenu = null
         artMode = false
         reorderFavorites = false
-        screen = if (intent.getBooleanExtra(EXTRA_OPEN_ALL_APPS, false)) Screen.All else Screen.Home
+        screen = Screen.Home
         homeTick++
     }
 
@@ -399,8 +399,6 @@ class HomeActivity : ComponentActivity() {
     private enum class Screen { Home, All, Settings, Remote }
 
     companion object {
-        /** Lo manda el servicio de accesibilidad al mantener HOME: abre "Todas las apps". */
-        const val EXTRA_OPEN_ALL_APPS = "open_all_apps"
         private const val TRADITIONAL_LINE = "¿Qué quieres ver hoy?"
         private const val DEFAULT_IDLE_MS = 300_000L
         private const val DEFAULT_DARK_MS = 1_200_000L
