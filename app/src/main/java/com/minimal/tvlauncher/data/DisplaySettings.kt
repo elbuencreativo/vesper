@@ -11,6 +11,9 @@ enum class GreetingStyle { Traditional, Stoic }
 /** De dónde salen los fondos: obras de la National Gallery, paisajes de anime (Wallhaven) o ambos alternados. */
 enum class WallpaperSource { Art, Anime, Both }
 
+/** Opciones de rotación del fondo, en minutos. */
+val WALLPAPER_MINUTES = listOf(2, 5, 8)
+
 /** Cómo se dibuja la barra de apps: iconos o solo texto con punto de color. */
 enum class AppBarStyle { Icons, Text }
 
@@ -71,6 +74,8 @@ data class DisplaySettings(
     /** Tarjeta de Spotify (lo que suena en la casa), arriba a la derecha. */
     val showSpotify: Boolean = true,
     val wallpaper: WallpaperSource = WallpaperSource.Art,
+    /** Cada cuántos minutos cambia el fondo del inicio: 2, 5 u 8. */
+    val wallpaperMinutes: Int = 8,
 )
 
 object ThemeLogic {

@@ -116,6 +116,7 @@ class Prefs(private val store: DataStore<Preferences>) {
             showLogos = p[SHOW_LOGOS] ?: d.showLogos,
             showPosters = p[SHOW_POSTERS] ?: d.showPosters,
             showSpotify = p[SHOW_SPOTIFY] ?: d.showSpotify,
+            wallpaperMinutes = p[WALLPAPER_MIN]?.takeIf { it in WALLPAPER_MINUTES } ?: d.wallpaperMinutes,
             wallpaper = p[WALLPAPER]?.let { name -> WallpaperSource.entries.firstOrNull { it.name == name } } ?: d.wallpaper,
         )
     }
@@ -135,6 +136,7 @@ class Prefs(private val store: DataStore<Preferences>) {
             it[SHOW_POSTERS] = s.showPosters
             it[SHOW_SPOTIFY] = s.showSpotify
             it[WALLPAPER] = s.wallpaper.name
+            it[WALLPAPER_MIN] = s.wallpaperMinutes
         }
     }
 
@@ -164,6 +166,7 @@ class Prefs(private val store: DataStore<Preferences>) {
         private val SHOW_POSTERS = booleanPreferencesKey("show_posters")
         private val SHOW_SPOTIFY = booleanPreferencesKey("show_spotify")
         private val WALLPAPER = stringPreferencesKey("wallpaper_source")
+        private val WALLPAPER_MIN = intPreferencesKey("wallpaper_minutes")
         private val THEME = stringPreferencesKey("theme_mode")
         private val ANNOUNCED_UPDATE = intPreferencesKey("announced_update")
     }

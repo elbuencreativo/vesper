@@ -54,6 +54,9 @@ import com.minimal.tvlauncher.idle.IdleState
 import com.minimal.tvlauncher.ui.AllAppsScreen
 import com.minimal.tvlauncher.ui.AppBackground
 import com.minimal.tvlauncher.ui.ContinueCard
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import com.minimal.tvlauncher.ui.HomeScreen
 import com.minimal.tvlauncher.ui.IconCache
 import com.minimal.tvlauncher.ui.IdleScreen
@@ -177,7 +180,14 @@ class HomeActivity : ComponentActivity() {
                     if (screen == Screen.Settings && vm.updateBadge && vm.availableUpdate == null && !vm.updateBusy) vm.checkForUpdate()
                 }
                 Box(Modifier.fillMaxSize()) {
-                    AppBackground(art, vm.display.wallpaper, clear = artMode)
+                    AppBackground(art, vm.display.wallpaper, vm.display.wallpaperMinutes, clear = artMode)
+                    // En el modo "ver obra" la tarjeta de Spotify sigue visible (solo informa).
+                    AnimatedVisibility(
+                        visible = artMode && vm.display.showSpotify,
+                        enter = fadeIn(tween(600)),
+                        exit = fadeOut(tween(300)),
+                        modifier = Modifier.align(Alignment.TopEnd).padding(end = 48.dp, top = 21.dp),
+                    ) { com.minimal.tvlauncher.ui.SpotifyCard(interactive = false) }
                     // Modo "ver obra": toda la interfaz se desvanece y queda la obra; cualquier botón la devuelve.
                     AnimatedVisibility(
                         visible = !artMode,

@@ -34,7 +34,6 @@ import com.minimal.tvlauncher.data.WallpaperSource
 import com.minimal.tvlauncher.idle.ArtWork
 import kotlinx.coroutines.delay
 
-private const val WALLPAPER_ROTATE_MS = 600_000L // cambia de obra cada 10 minutos
 private const val WALLPAPER_FADE_MS = 2_500
 
 /** Opacidad base de la capa de la paleta sobre la obra: arriba clara, abajo (donde está la interfaz) más densa. */
@@ -49,14 +48,14 @@ private class Wallpaper(val work: ArtWork, val image: ImageBitmap)
  * que mantiene legible la interfaz. Con [clear] (modo "ver obra") la capa casi desaparece y se muestra la ficha.
  */
 @Composable
-fun AppBackground(art: ArtRepository, source: WallpaperSource, modifier: Modifier = Modifier, clear: Boolean = false) {
+fun AppBackground(art: ArtRepository, source: WallpaperSource, rotateMinutes: Int, modifier: Modifier = Modifier, clear: Boolean = false) {
     var wallpaper by remember { mutableStateOf<Wallpaper?>(null) }
     // Al cambiar de fuente en Ajustes se cambia el fondo de inmediato.
-    LaunchedEffect(source) {
+    LaunchedEffect(source, rotateMinutes) {
         art.source = source
         while (true) {
             art.nextWork()?.let { work -> art.loadBitmap(work)?.let { wallpaper = Wallpaper(work, it) } }
-            delay(WALLPAPER_ROTATE_MS)
+            delay(rotateMinutes * 60_000L)
         }
     }
     // 1 = capa normal; 0.08 = casi transparente (obra a la vista).

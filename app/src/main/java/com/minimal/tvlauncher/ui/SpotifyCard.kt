@@ -38,7 +38,7 @@ private const val POLL_MS = 5_000L
  * Pulsarla abre la app de Spotify de la TV. Sin autorización, sin red o sin nada sonando no se dibuja.
  */
 @Composable
-fun SpotifyCard(modifier: Modifier = Modifier) {
+fun SpotifyCard(modifier: Modifier = Modifier, interactive: Boolean = true) {
     val repo = LocalSpotifyRepository.current ?: return
     val context = LocalContext.current
     val info by produceState<SpotifyInfo?>(null) {
@@ -51,14 +51,7 @@ fun SpotifyCard(modifier: Modifier = Modifier) {
     val posters = LocalPosterLoader.current
     val cover by produceState<ImageBitmap?>(null, i.coverUrl) { value = i.coverUrl?.let { posters.load(it) } }
     val shape = RoundedCornerShape(10.dp)
-    FocusTile(
-        shape, modifier.width(300.dp).height(52.dp),
-        onClick = {
-            val pm = context.packageManager
-            val intent: Intent? = pm.getLeanbackLaunchIntentForPackage(SPOTIFY_PACKAGE) ?: pm.getLaunchIntentForPackage(SPOTIFY_PACKAGE)
-            intent?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        },
-    ) { _ ->
+    val body: @Composable () -> Unit = {
         Row(
             Modifier.fillMaxSize().background(Palette.Surface.copy(alpha = 0.7f)),
             verticalAlignment = Alignment.CenterVertically,
@@ -75,5 +68,18 @@ fun SpotifyCard(modifier: Modifier = Modifier) {
                 Label(where, color = Palette.Accent.copy(alpha = 0.85f), size = 9.sp, maxLines = 1)
             }
         }
+    }
+    if (interactive) {
+        FocusTile(
+            shape, modifier.width(300.dp).height(52.dp),
+            onClick = {
+                val pm = context.packageManager
+                val intent: Intent? = pm.getLeanbackLaunchIntentForPackage(SPOTIFY_PACKAGE) ?: pm.getLaunchIntentForPackage(SPOTIFY_PACKAGE)
+                intent?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            },
+        ) { _ -> body() }
+    } else {
+        // En el modo "ver obra" solo informa: cualquier botón sale del modo.
+        Box(modifier.width(300.dp).height(52.dp).clip(shape)) { body() }
     }
 }

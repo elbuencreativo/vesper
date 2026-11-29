@@ -30,6 +30,7 @@ import com.minimal.tvlauncher.data.City
 import com.minimal.tvlauncher.data.DisplaySettings
 import com.minimal.tvlauncher.data.GreetingStyle
 import com.minimal.tvlauncher.data.ThemeMode
+import com.minimal.tvlauncher.data.WALLPAPER_MINUTES
 import com.minimal.tvlauncher.data.WallpaperSource
 import com.minimal.tvlauncher.data.greetingNameFor
 import androidx.compose.foundation.layout.height
@@ -184,6 +185,17 @@ fun LauncherSettingsScreen(
                         WallpaperSource.Both -> "arte y anime, alternados"
                     },
                     { onDisplay { it.copy(wallpaper = WallpaperSource.entries[(it.wallpaper.ordinal + 1) % WallpaperSource.entries.size]) } },
+                )
+            }
+            item {
+                MenuItem(
+                    "Cambiar el fondo cada: ${display.wallpaperMinutes} min",
+                    {
+                        onDisplay {
+                            val next = WALLPAPER_MINUTES[(WALLPAPER_MINUTES.indexOf(it.wallpaperMinutes) + 1) % WALLPAPER_MINUTES.size]
+                            it.copy(wallpaperMinutes = next)
+                        }
+                    },
                 )
             }
             item {
