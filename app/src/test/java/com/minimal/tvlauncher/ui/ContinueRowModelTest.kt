@@ -55,4 +55,15 @@ class ContinueRowModelTest {
         )
         assertEquals(listOf("Titulo 1"), cards.map { it.title })
     }
+
+    @Test
+    fun buildContinueCards_ordersByMostRecentEngagement_andKeepsNewestDuplicate() {
+        fun item(pkg: String, title: String, at: Long) = WatchNextItem(pkg, title, null, 0.5f, "intent:#Intent;end", at)
+        val cards = buildContinueCards(
+            listOf(item("a", "Vieja", 100), item("b", "Serie", 200), item("c", "Reciente", 900), item("d", "Serie", 500)),
+            emptyList(),
+        )
+        assertEquals(listOf("Reciente", "Serie", "Vieja"), cards.map { it.title })
+        assertEquals("d", cards.first { it.title == "Serie" }.packageName) // la copia más reciente de la misma serie
+    }
 }

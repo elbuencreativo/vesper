@@ -295,7 +295,7 @@ class HomeActivity : ComponentActivity() {
         cardMenu = null
         artMode = false
         reorderFavorites = false
-        screen = Screen.Home
+        screen = if (intent.getBooleanExtra(EXTRA_OPEN_ALL_APPS, false)) Screen.All else Screen.Home
         homeTick++
     }
 
@@ -398,11 +398,13 @@ class HomeActivity : ComponentActivity() {
 
     private enum class Screen { Home, All, Settings, Remote }
 
-    private companion object {
-        const val TRADITIONAL_LINE = "¿Qué quieres ver hoy?"
-        const val DEFAULT_IDLE_MS = 300_000L
-        const val DEFAULT_DARK_MS = 1_200_000L
-        const val HEALTHY_AFTER_MS = 8_000L
-        const val READ_TV_LISTINGS = "android.permission.READ_TV_LISTINGS" // oculta en el SDK público
+    companion object {
+        /** Lo manda el servicio de accesibilidad al mantener HOME: abre "Todas las apps". */
+        const val EXTRA_OPEN_ALL_APPS = "open_all_apps"
+        private const val TRADITIONAL_LINE = "¿Qué quieres ver hoy?"
+        private const val DEFAULT_IDLE_MS = 300_000L
+        private const val DEFAULT_DARK_MS = 1_200_000L
+        private const val HEALTHY_AFTER_MS = 8_000L
+        private const val READ_TV_LISTINGS = "android.permission.READ_TV_LISTINGS" // oculta en el SDK público
     }
 }

@@ -19,4 +19,20 @@ class HomeKeyPolicyTest {
             assertEquals(HomeKeyDecision(consume = false, openLauncher = false), homeKeyDecision(key, KeyEvent.ACTION_DOWN))
         }
     }
+
+    @Test
+    fun longPressOfHome_isDetectedByHoldTime() {
+        assertEquals(false, isHomeLongPress(1_000, 1_300))
+        assertEquals(true, isHomeLongPress(1_000, 1_500))
+        assertEquals(false, isHomeLongPress(0, 5_000)) // HOME no se pulsó
+    }
+
+    @Test
+    fun googleDashboardWhileHomeIsHeld_opensAllApps() {
+        val dash = "com.google.android.apps.tv.launcherx.dashboard.DashboardHandler"
+        assertEquals(true, shouldOpenAllApps(STOCK_HOME_PACKAGE, dash, downAt = 1_000, now = 1_500))
+        assertEquals(false, shouldOpenAllApps(STOCK_HOME_PACKAGE, dash, downAt = 0, now = 1_500)) // sin HOME pulsada
+        assertEquals(false, shouldOpenAllApps(STOCK_HOME_PACKAGE, dash, downAt = 1_000, now = 9_000)) // pasó mucho tiempo
+        assertEquals(false, shouldOpenAllApps("otra.app", dash, downAt = 1_000, now = 1_500))
+    }
 }

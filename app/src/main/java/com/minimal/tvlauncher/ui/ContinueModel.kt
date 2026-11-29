@@ -47,6 +47,7 @@ fun buildContinueCards(
     // Varios apps pueden publicar la misma serie (p. ej. Jellyfin y Wholphin): se muestra una vez, la más reciente.
     val candidates = watchNext
         .filter { it.packageName.isNotBlank() }
+        .sortedByDescending { it.lastEngagementMs } // lo último que viste va primero, sin importar el app
         .distinctBy { it.title.trim().lowercase() }
         .map { ContinueCard(it.title, null, it.posterUri, it.progress, it.intentUri, it.packageName, it.lastEngagementMs, it.detail) }
     // Lo descartado se quita antes de recortar (así entra el siguiente) y, si el sistema sí tenía contenido,
