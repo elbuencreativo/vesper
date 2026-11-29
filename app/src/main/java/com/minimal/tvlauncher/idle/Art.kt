@@ -4,7 +4,18 @@ import java.util.Random
 import org.json.JSONArray
 import org.json.JSONException
 
-data class ArtWork(val assetPath: String, val title: String, val artist: String, val year: String)
+data class ArtWork(
+    val assetPath: String,
+    val title: String,
+    val artist: String,
+    val year: String,
+    /** Imagen descargada (fondos de anime) en vez de un asset empaquetado. */
+    val filePath: String? = null,
+    /** Línea de crédito ya armada; si es null se arma con artista, año y museo. */
+    val credit: String? = null,
+) {
+    val caption: String get() = credit ?: "$artist · $year · NATIONAL GALLERY OF ART".uppercase()
+}
 
 /** Lee assets/art/art.json. Entradas incompletas se descartan; un JSON roto da lista vacía. */
 fun parseArtJson(text: String): List<ArtWork> = try {

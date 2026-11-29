@@ -146,9 +146,10 @@ class HomeActivity : ComponentActivity() {
         val icons = IconCache(applicationContext)
         val posters = PosterLoader(applicationContext)
         val logoRepo = com.minimal.tvlauncher.data.LogoRepository(applicationContext, BuildConfig.TMDB_KEY)
-        val psnRepo = com.minimal.tvlauncher.data.PsnRepository(applicationContext)
+        java.io.File(filesDir, "psn_tokens.json").delete() // restos de la antigua tarjeta de PlayStation
+        val spotifyRepo = com.minimal.tvlauncher.data.SpotifyRepository(applicationContext)
         setContent {
-            CompositionLocalProvider(LocalIconCache provides remember { icons }, LocalPosterLoader provides remember { posters }, com.minimal.tvlauncher.data.LocalLogoRepository provides logoRepo, com.minimal.tvlauncher.data.LocalPsnRepository provides psnRepo) {
+            CompositionLocalProvider(LocalIconCache provides remember { icons }, LocalPosterLoader provides remember { posters }, com.minimal.tvlauncher.data.LocalLogoRepository provides logoRepo, com.minimal.tvlauncher.data.LocalSpotifyRepository provides spotifyRepo) {
                 val idleState by idle.state.collectAsState()
                 // Tema: claro de 6 am a 6 pm, oscuro de 6 pm a 6 am (según la hora del reloj principal), o fijo.
                 LaunchedEffect(vm.display.themeMode, vm.display.primaryCity) {
@@ -176,7 +177,7 @@ class HomeActivity : ComponentActivity() {
                     if (screen == Screen.Settings && vm.updateBadge && vm.availableUpdate == null && !vm.updateBusy) vm.checkForUpdate()
                 }
                 Box(Modifier.fillMaxSize()) {
-                    AppBackground(art, clear = artMode)
+                    AppBackground(art, vm.display.wallpaper, clear = artMode)
                     // Modo "ver obra": toda la interfaz se desvanece y queda la obra; cualquier botón la devuelve.
                     AnimatedVisibility(
                         visible = !artMode,
@@ -239,7 +240,7 @@ class HomeActivity : ComponentActivity() {
                                 appBarStyle = vm.display.appBarStyle,
                                 showLogos = vm.display.showLogos,
                                 showPosters = vm.display.showPosters,
-                                showPsn = vm.display.showPsn,
+                                showSpotify = vm.display.showSpotify,
                             )
                         }
                     }

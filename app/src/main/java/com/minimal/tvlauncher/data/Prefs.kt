@@ -115,7 +115,8 @@ class Prefs(private val store: DataStore<Preferences>) {
             appBarStyle = p[APPBAR_STYLE]?.let { name -> AppBarStyle.entries.firstOrNull { it.name == name } } ?: d.appBarStyle,
             showLogos = p[SHOW_LOGOS] ?: d.showLogos,
             showPosters = p[SHOW_POSTERS] ?: d.showPosters,
-            showPsn = p[SHOW_PSN] ?: d.showPsn,
+            showSpotify = p[SHOW_SPOTIFY] ?: d.showSpotify,
+            wallpaper = p[WALLPAPER]?.let { name -> WallpaperSource.entries.firstOrNull { it.name == name } } ?: d.wallpaper,
         )
     }
 
@@ -132,7 +133,8 @@ class Prefs(private val store: DataStore<Preferences>) {
             it[APPBAR_STYLE] = s.appBarStyle.name
             it[SHOW_LOGOS] = s.showLogos
             it[SHOW_POSTERS] = s.showPosters
-            it[SHOW_PSN] = s.showPsn
+            it[SHOW_SPOTIFY] = s.showSpotify
+            it[WALLPAPER] = s.wallpaper.name
         }
     }
 
@@ -160,7 +162,8 @@ class Prefs(private val store: DataStore<Preferences>) {
         private val APPBAR_STYLE = stringPreferencesKey("appbar_style")
         private val SHOW_LOGOS = booleanPreferencesKey("show_logos")
         private val SHOW_POSTERS = booleanPreferencesKey("show_posters")
-        private val SHOW_PSN = booleanPreferencesKey("show_psn")
+        private val SHOW_SPOTIFY = booleanPreferencesKey("show_spotify")
+        private val WALLPAPER = stringPreferencesKey("wallpaper_source")
         private val THEME = stringPreferencesKey("theme_mode")
         private val ANNOUNCED_UPDATE = intPreferencesKey("announced_update")
     }

@@ -30,6 +30,7 @@ import com.minimal.tvlauncher.data.City
 import com.minimal.tvlauncher.data.DisplaySettings
 import com.minimal.tvlauncher.data.GreetingStyle
 import com.minimal.tvlauncher.data.ThemeMode
+import com.minimal.tvlauncher.data.WallpaperSource
 import com.minimal.tvlauncher.data.greetingNameFor
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -134,16 +135,16 @@ fun LauncherSettingsScreen(
                     Modifier.padding(horizontal = 14.dp, vertical = 4.dp), Palette.TextMuted.copy(alpha = 0.7f), 9.sp, maxLines = 2,
                 )
             }
-            item { SectionLabel("PLAYSTATION") }
+            item { SectionLabel("SPOTIFY") }
             item {
                 MenuItem(
-                    "Tarjeta de PlayStation: " + if (display.showPsn) "sí" else "no",
-                    { onDisplay { it.copy(showPsn = !it.showPsn) } },
+                    "Tarjeta de Spotify: " + if (display.showSpotify) "sí" else "no",
+                    { onDisplay { it.copy(showSpotify = !it.showSpotify) } },
                 )
             }
             item {
                 Label(
-                    "Muestra tu usuario y el último juego jugado. Necesita tu sesión de PlayStation enviada por ADB; si no hay conexión, la tarjeta se oculta.",
+                    "Muestra lo que suena en tu casa, en cualquier dispositivo. Pulsarla abre Spotify. Necesita tu cuenta de Spotify autorizada por ADB; sin ella, la tarjeta se oculta.",
                     Modifier.padding(horizontal = 14.dp, vertical = 4.dp), Palette.TextMuted.copy(alpha = 0.7f), 9.sp, maxLines = 2,
                 )
             }
@@ -173,6 +174,23 @@ fun LauncherSettingsScreen(
             item {
                 val shown = greetingNameFor(display, profileName)
                 MenuItem("Nombre del saludo: $shown", { editingName = true })
+            }
+            item { SectionLabel("FONDO") }
+            item {
+                MenuItem(
+                    "Fondos: " + when (display.wallpaper) {
+                        WallpaperSource.Art -> "arte (National Gallery)"
+                        WallpaperSource.Anime -> "paisajes de anime"
+                        WallpaperSource.Both -> "arte y anime, alternados"
+                    },
+                    { onDisplay { it.copy(wallpaper = WallpaperSource.entries[(it.wallpaper.ordinal + 1) % WallpaperSource.entries.size]) } },
+                )
+            }
+            item {
+                Label(
+                    "Los de anime vienen de Wallhaven (solo contenido seguro, sin personajes) y se guardan en la TV. Sin conexión se usa arte.",
+                    Modifier.padding(horizontal = 14.dp, vertical = 4.dp), Palette.TextMuted.copy(alpha = 0.7f), 9.sp, maxLines = 2,
+                )
             }
             item { SectionLabel("TEMA") }
             item {

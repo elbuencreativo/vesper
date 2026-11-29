@@ -8,6 +8,9 @@ enum class ThemeMode { Auto, Light, Dark }
 /** Qué se muestra bajo el Hola: la pregunta tradicional o una frase estoica al azar. */
 enum class GreetingStyle { Traditional, Stoic }
 
+/** De dónde salen los fondos: obras de la National Gallery, paisajes de anime (Wallhaven) o ambos alternados. */
+enum class WallpaperSource { Art, Anime, Both }
+
 /** Cómo se dibuja la barra de apps: iconos o solo texto con punto de color. */
 enum class AppBarStyle { Icons, Text }
 
@@ -65,8 +68,9 @@ data class DisplaySettings(
     val showLogos: Boolean = false,
     /** Póster del contenido en cada tarjeta de "Seguir viendo"; apagado, solo icono del app y título. */
     val showPosters: Boolean = true,
-    /** Tarjeta con el último juego de PlayStation, arriba a la derecha. */
-    val showPsn: Boolean = true,
+    /** Tarjeta de Spotify (lo que suena en la casa), arriba a la derecha. */
+    val showSpotify: Boolean = true,
+    val wallpaper: WallpaperSource = WallpaperSource.Art,
 )
 
 object ThemeLogic {

@@ -30,6 +30,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.minimal.tvlauncher.data.ArtRepository
+import com.minimal.tvlauncher.data.WallpaperSource
 import com.minimal.tvlauncher.idle.ArtWork
 import kotlinx.coroutines.delay
 
@@ -48,11 +49,13 @@ private class Wallpaper(val work: ArtWork, val image: ImageBitmap)
  * que mantiene legible la interfaz. Con [clear] (modo "ver obra") la capa casi desaparece y se muestra la ficha.
  */
 @Composable
-fun AppBackground(art: ArtRepository, modifier: Modifier = Modifier, clear: Boolean = false) {
+fun AppBackground(art: ArtRepository, source: WallpaperSource, modifier: Modifier = Modifier, clear: Boolean = false) {
     var wallpaper by remember { mutableStateOf<Wallpaper?>(null) }
-    LaunchedEffect(Unit) {
+    // Al cambiar de fuente en Ajustes se cambia el fondo de inmediato.
+    LaunchedEffect(source) {
+        art.source = source
         while (true) {
-            art.next()?.let { work -> art.loadBitmap(work)?.let { wallpaper = Wallpaper(work, it) } }
+            art.nextWork()?.let { work -> art.loadBitmap(work)?.let { wallpaper = Wallpaper(work, it) } }
             delay(WALLPAPER_ROTATE_MS)
         }
     }
@@ -93,7 +96,7 @@ private fun ArtCaption(work: ArtWork) {
             Label(work.title, color = Palette.Text, size = 12.sp)
             Spacer(Modifier.height(4.dp))
             Label(
-                "${work.artist} · ${work.year} · NATIONAL GALLERY OF ART".uppercase(),
+                work.caption,
                 color = Palette.Text.copy(alpha = 0.62f), size = 7.sp, letterSpacing = 1.5.sp,
             )
         }

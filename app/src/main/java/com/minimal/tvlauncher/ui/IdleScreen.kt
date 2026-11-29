@@ -71,7 +71,7 @@ private fun ArtSlideshow(art: ArtRepository) {
     var shown by remember { mutableStateOf<Shown?>(null) }
     LaunchedEffect(Unit) {
         while (true) {
-            val work = art.next()
+            val work = art.nextWork()
             val bitmap = work?.let { art.loadBitmap(it) }
             if (work != null && bitmap != null) shown = Shown(work, bitmap)
             delay(ROTATE_MS)
@@ -109,7 +109,7 @@ private fun ArtFrame(s: Shown) {
             Label(s.work.title, color = SoftWhite, size = 15.sp)
             Spacer(Modifier.height(4.dp))
             Label(
-                "${s.work.artist} · ${s.work.year} · NATIONAL GALLERY OF ART".uppercase(),
+                s.work.caption,
                 color = Color(0x99FFFFFF), size = 9.sp, letterSpacing = 1.5.sp,
             )
         }
