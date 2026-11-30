@@ -24,6 +24,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import com.minimal.tvlauncher.ui.fixedMotionRecomposer
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -151,7 +152,7 @@ class HomeActivity : ComponentActivity() {
         val logoRepo = com.minimal.tvlauncher.data.LogoRepository(applicationContext, BuildConfig.TMDB_KEY)
         java.io.File(filesDir, "psn_tokens.json").delete() // restos de la antigua tarjeta de PlayStation
         val spotifyRepo = com.minimal.tvlauncher.data.SpotifyRepository(applicationContext)
-        setContent {
+        setContent(parent = fixedMotionRecomposer()) {
             CompositionLocalProvider(LocalIconCache provides remember { icons }, LocalPosterLoader provides remember { posters }, com.minimal.tvlauncher.data.LocalLogoRepository provides logoRepo, com.minimal.tvlauncher.data.LocalSpotifyRepository provides spotifyRepo) {
                 val idleState by idle.state.collectAsState()
                 // Tema: claro de 6 am a 6 pm, oscuro de 6 pm a 6 am (según la hora del reloj principal), o fijo.
