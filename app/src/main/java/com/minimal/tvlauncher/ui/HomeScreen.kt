@@ -76,6 +76,11 @@ fun HomeScreen(
         }
     }
 
+    // Como en Google TV: en el inicio, "Atrás" nunca sale de él; solo devuelve el foco al primer elemento.
+    androidx.activity.compose.BackHandler(enabled = !focusBlocked) {
+        runCatching { if (cards.isNotEmpty()) cardFocus.requestFocus() else appFocus.requestFocus() }
+    }
+
     Box(Modifier.fillMaxSize()) {
         // Con un menú abierto, lo que hay detrás no puede tomar el foco (si no, las flechas se escapan al fondo).
         androidx.compose.runtime.CompositionLocalProvider(LocalFocusEnabled provides !focusBlocked) {
