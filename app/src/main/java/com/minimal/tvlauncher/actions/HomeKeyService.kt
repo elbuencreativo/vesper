@@ -59,7 +59,11 @@ class HomeKeyService : AccessibilityService() {
         val now = SystemClock.elapsedRealtime()
         if (event.keyCode == KeyEvent.KEYCODE_HOME && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) homeDownAt = now
         // Tras una pulsación larga no se vuelve al inicio: se deja el panel de ajustes que abre el sistema.
-        if (decision.openLauncher && !isHomeLongPress(homeDownAt, now)) openLauncher()
+        if (decision.openLauncher && !isHomeLongPress(homeDownAt, now)) {
+            openLauncher()
+            // El sistema abre el home de Google justo después; un segundo aviso llega ya encima de él y evita el parpadeo.
+            handler.postDelayed({ openLauncher() }, SECOND_LAUNCH_MS)
+        }
         if (decision.consume) return true
         return remoteKey(event)
     }
@@ -95,6 +99,8 @@ class HomeKeyService : AccessibilityService() {
         }
     }
 
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+
     private val swallowed = HashSet<String>()
 
     /** Cuándo se pulsó HOME por última vez (elapsedRealtime), para distinguir pulsación corta de larga. */
@@ -109,6 +115,8 @@ class HomeKeyService : AccessibilityService() {
     }
 
     companion object {
+        private const val SECOND_LAUNCH_MS = 120L
+
         @Volatile
         private var suppressUntil = 0L
 
