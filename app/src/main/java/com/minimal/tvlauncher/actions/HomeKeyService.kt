@@ -2,7 +2,11 @@ package com.minimal.tvlauncher.actions
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.PixelFormat
 import android.os.SystemClock
+import android.view.View
+import android.view.WindowManager
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import com.minimal.tvlauncher.HomeActivity
@@ -60,6 +64,7 @@ class HomeKeyService : AccessibilityService() {
         if (event.keyCode == KeyEvent.KEYCODE_HOME && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) homeDownAt = now
         // Tras una pulsación larga no se vuelve al inicio: se deja el panel de ajustes que abre el sistema.
         if (decision.openLauncher && !isHomeLongPress(homeDownAt, now)) {
+            showCover()
             openLauncher()
             // El sistema abre el home de Google justo después; un segundo aviso llega ya encima de él y evita el parpadeo.
             handler.postDelayed({ openLauncher() }, SECOND_LAUNCH_MS)
@@ -95,11 +100,54 @@ class HomeKeyService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         if (shouldRedirectToLauncher(event.packageName?.toString(), event.className?.toString(), SystemClock.elapsedRealtime(), suppressUntil)) {
+            showCover()
             openLauncher()
         }
     }
 
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var cover: View? = null
+    private val hideCover = Runnable { removeCover() }
+
+    /**
+     * Pantalla negra por encima de todo mientras el sistema pasa por el home de Google: así no se ve.
+     * Se quita cuando Vesper ya está delante ([coverDone]) y, por seguridad, a los 900 ms pase lo que pase.
+     */
+    private fun showCover() {
+        runCatching {
+            if (cover == null) {
+                val v = View(this).apply { setBackgroundColor(Color.BLACK) }
+                val lp = WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    PixelFormat.OPAQUE,
+                )
+                (getSystemService(WINDOW_SERVICE) as WindowManager).addView(v, lp)
+                cover = v
+            }
+            handler.removeCallbacks(hideCover)
+            handler.postDelayed(hideCover, COVER_MAX_MS)
+        }
+    }
+
+    private fun removeCover() {
+        handler.removeCallbacks(hideCover)
+        cover?.let { v -> runCatching { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(v) } }
+        cover = null
+    }
+
+    override fun onDestroy() {
+        removeCover()
+        instance = null
+        super.onDestroy()
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        instance = this
+    }
 
     private val swallowed = HashSet<String>()
 
@@ -116,6 +164,18 @@ class HomeKeyService : AccessibilityService() {
 
     companion object {
         private const val SECOND_LAUNCH_MS = 120L
+        private const val COVER_MAX_MS = 900L
+        private const val COVER_LINGER_MS = 150L
+
+        @Volatile
+        private var instance: HomeKeyService? = null
+
+        /** Vesper ya está delante: se quita la pantalla negra (con un instante de margen para que dibuje). */
+        fun coverDone() {
+            val s = instance ?: return
+            s.handler.removeCallbacks(s.hideCover)
+            s.handler.postDelayed(s.hideCover, COVER_LINGER_MS)
+        }
 
         @Volatile
         private var suppressUntil = 0L

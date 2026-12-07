@@ -287,6 +287,7 @@ class HomeActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         idle.onLauncherResumed()
+        HomeKeyService.coverDone()
         homeKeyActive = isHomeKeyServiceEnabled(
             Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), packageName,
         )
