@@ -27,15 +27,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.minimal.tvlauncher.data.LocalSpotifyRepository
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.runtime.remember
 import com.minimal.tvlauncher.data.SpotifyInfo
 import kotlinx.coroutines.delay
 
 private const val SPOTIFY_PACKAGE = "com.spotify.tv.android"
-private const val POLL_MS = 5_000L
+private const val POLL_MS = 2_000L
 
 /**
- * Tarjeta alargada con lo que suena en Spotify (en esta TV o en cualquier otro dispositivo de la cuenta).
- * Pulsarla abre la app de Spotify de la TV. Sin autorización, sin red o sin nada sonando no se dibuja.
+ * Tarjeta alargada con lo que suena en el Spotify de esta TV (cualquier cuenta; sin autorización de Spotify).
+ * Pulsarla abre la app de Spotify de la TV. Sin permiso o sin nada sonando no se dibuja.
  */
 @Composable
 fun SpotifyCard(modifier: Modifier = Modifier, interactive: Boolean = true) {
@@ -48,8 +50,7 @@ fun SpotifyCard(modifier: Modifier = Modifier, interactive: Boolean = true) {
         }
     }
     val i = info ?: return
-    val posters = LocalPosterLoader.current
-    val cover by produceState<ImageBitmap?>(null, i.coverUrl) { value = i.coverUrl?.let { posters.load(it) } }
+    val cover: ImageBitmap? = remember(i.cover) { i.cover?.asImageBitmap() }
     val shape = RoundedCornerShape(10.dp)
     val body: @Composable () -> Unit = {
         Row(
@@ -63,9 +64,7 @@ fun SpotifyCard(modifier: Modifier = Modifier, interactive: Boolean = true) {
             Column(Modifier.weight(1f).padding(end = 10.dp), verticalArrangement = Arrangement.Center) {
                 Label(i.title, color = Palette.Text, size = 12.sp, weight = FontWeight.Medium, maxLines = 1)
                 if (i.subtitle.isNotEmpty()) Label(i.subtitle, color = Palette.TextMuted, size = 10.sp, maxLines = 1)
-                val where = listOfNotNull(if (i.playing) null else "En pausa", i.device).joinToString(" · ")
-                    .ifEmpty { if (i.playing) "Sonando" else "En pausa" }
-                Label(where, color = Palette.Accent.copy(alpha = 0.85f), size = 9.sp, maxLines = 1)
+                Label(if (i.playing) "Sonando" else "En pausa", color = Palette.Accent.copy(alpha = 0.85f), size = 9.sp, maxLines = 1)
             }
         }
     }

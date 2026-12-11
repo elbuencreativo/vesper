@@ -151,6 +151,7 @@ class HomeActivity : ComponentActivity() {
         val posters = PosterLoader(applicationContext)
         val logoRepo = com.minimal.tvlauncher.data.LogoRepository(applicationContext, BuildConfig.TMDB_KEY)
         java.io.File(filesDir, "psn_tokens.json").delete() // restos de la antigua tarjeta de PlayStation
+        java.io.File(filesDir, "spotify_tokens.json").delete() // restos de la autorización de Spotify (ya no se usa)
         val spotifyRepo = com.minimal.tvlauncher.data.SpotifyRepository(applicationContext)
         setContent(parent = fixedMotionRecomposer()) {
             CompositionLocalProvider(LocalIconCache provides remember { icons }, LocalPosterLoader provides remember { posters }, com.minimal.tvlauncher.data.LocalLogoRepository provides logoRepo, com.minimal.tvlauncher.data.LocalSpotifyRepository provides spotifyRepo) {

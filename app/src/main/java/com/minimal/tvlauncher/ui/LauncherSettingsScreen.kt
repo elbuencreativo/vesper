@@ -144,8 +144,20 @@ fun LauncherSettingsScreen(
                 )
             }
             item {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val granted = com.minimal.tvlauncher.data.LocalSpotifyRepository.current?.accessGranted == true
+                MenuItem(
+                    "Acceso para ver qué suena: " + if (granted) "concedido" else "falta (pulsa para darlo)",
+                    {
+                        if (!granted) runCatching {
+                            ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                    },
+                )
+            }
+            item {
                 Label(
-                    "Muestra lo que suena en tu casa, en cualquier dispositivo. Pulsarla abre Spotify. Necesita tu cuenta de Spotify autorizada por ADB; sin ella, la tarjeta se oculta.",
+                    "Muestra lo que suena en el Spotify de esta TV, sea la cuenta que sea. Pulsarla abre Spotify. No usa tu cuenta ni internet; solo necesita el acceso a notificaciones de Vesper (no lee ninguna notificación).",
                     Modifier.padding(horizontal = 14.dp, vertical = 4.dp), Palette.TextMuted.copy(alpha = 0.7f), 9.sp, maxLines = 2,
                 )
             }
