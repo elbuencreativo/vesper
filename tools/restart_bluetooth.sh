@@ -15,7 +15,12 @@ base=${base%.*}
 [ -z "$base" ] && { echo "No encuentro la red wifi del Mac."; exit 1; }
 
 echo "Buscando TVs en $base.x ..."
-hosts=$(for i in $(seq 1 254); do (nc -z -G 1 "$base.$i" 5555 2>/dev/null && echo "$base.$i") & done; wait)
+# Hasta 3 intentos: una TV dormida tarda unos segundos en abrir el puerto de depuración.
+for try in 1 2 3; do
+  hosts=$(for i in $(seq 1 254); do (nc -z -G 1 "$base.$i" 5555 2>/dev/null && echo "$base.$i") & done; wait)
+  [ -n "$hosts" ] && break
+  echo "  (intento $try sin respuesta, reintento...)"; sleep 3
+done
 for h in $hosts; do adb connect "$h:5555" >/dev/null 2>&1; done
 sleep 2
 
@@ -27,7 +32,9 @@ for t in "${targets[@]}"; do
     case "$name" in *$match*) found="$h:5555"; break ;; esac
   done
   if [ -z "$found" ]; then
-    echo "→ $t: no la encuentro (¿TV apagada o sin depuración por red?)"; continue
+    echo "→ $t: no la encuentro. Revisa que la TV esté ENCENDIDA (en espera no responde) y en el mismo wifi."
+    [ -z "$hosts" ] && echo "  Ninguna TV respondió en $base.x: ¿el Mac está en el mismo wifi?"
+    continue
   fi
   echo "→ $t ($found)"
   if adb -s "$found" shell 'svc bluetooth disable; sleep 4; svc bluetooth enable; sleep 6; settings get global bluetooth_on' | tail -1 | grep -q 1; then
