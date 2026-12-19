@@ -73,6 +73,8 @@ data class DisplaySettings(
     val showPosters: Boolean = true,
     /** Tarjeta de Spotify (lo que suena en la casa), arriba a la derecha. */
     val showSpotify: Boolean = true,
+    /** Con Spotify sonando, la TV no se apaga sola por inactividad (si no, el sistema la apaga a los ~10 min sin imagen). */
+    val keepAwakeWhilePlaying: Boolean = true,
     val wallpaper: WallpaperSource = WallpaperSource.Art,
     /** Cada cuántos minutos cambia el fondo del inicio: 2, 5 u 8. */
     val wallpaperMinutes: Int = 8,

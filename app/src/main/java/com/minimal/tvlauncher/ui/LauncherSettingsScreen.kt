@@ -144,6 +144,12 @@ fun LauncherSettingsScreen(
                 )
             }
             item {
+                MenuItem(
+                    "No apagar la TV mientras suena Spotify: " + if (display.keepAwakeWhilePlaying) "sí" else "no",
+                    { onDisplay { it.copy(keepAwakeWhilePlaying = !it.keepAwakeWhilePlaying) } },
+                )
+            }
+            item {
                 val ctx = androidx.compose.ui.platform.LocalContext.current
                 val granted = com.minimal.tvlauncher.data.LocalSpotifyRepository.current?.accessGranted == true
                 MenuItem(
